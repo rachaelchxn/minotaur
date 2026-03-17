@@ -11,6 +11,7 @@
 #define BUFFER_SIZE 10
 
 
+
 extern char *map;
 extern int width, height;
 
@@ -21,24 +22,32 @@ extern int width, height;
  */
 static void printc(char c) {
     switch (c) {
-        case WALL:
-            change_text_colour(BLUE);
-            break;
-        case MINOTAUR:
-            change_text_colour(MAGENTA);
-            break;
-        case PLAYER:
-            change_text_colour(YELLOW);
-            break;
-        default:
-            change_text_colour(WHITE);
+    case WALL:
+        change_text_colour(BLUE);
+        break;
+    case MINOTAUR:
+        change_text_colour(MAGENTA);
+        break;
+    case PLAYER:
+        change_text_colour(YELLOW);
+        break;
+    default:
+        change_text_colour(WHITE);
     }
     printf("%c", c);
 }
 
 void print_map(void) {
-    // Print the map given in the global map variable
-    printc('P');
+    for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
+            printc(map[y * width + x]);
+
+            if (x< width - 1) {
+                printf(" ");
+            }
+        }
+        printf("\n");
+    }
 }
 
 void print_revealed_map(int player_y, int player_x) {
