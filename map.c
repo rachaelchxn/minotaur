@@ -37,8 +37,16 @@ static void printc(char c) {
 }
 
 void print_map(void) {
-    // Print the map given in the global map variable
-    printc('P');
+    for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
+            printc(map[y * width + x]);
+
+            if (x< width - 1) {
+                printf(" ");
+            }
+        }
+        printf("\n");
+    }
 }
 
 void print_revealed_map(int player_y, int player_x) {
