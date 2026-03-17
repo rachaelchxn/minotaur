@@ -49,7 +49,26 @@ TEST_SUITE_BEGIN("Character tests");
 TEST_SUITE_BEGIN("Game tests");
 
 // tests for check_win
+TEST_CASE("check_win returns KEEP_GOING when player is inside map") {
+    width = 11;
+    height = 12;
+
+    TEST_CASE(check_win(5, 5) == KEEP_GOING);
+    TEST_CASE(check_win(0, 0) == KEEP_GOING);
+    TEST_CASE(check_win(11, 10) == KEEP_GOING);
+}
+
+TEST_CASE("check_win returns YOU_WIN when player leaves map") {
+    width = 11;
+    height = 12;
+
+    CHECK(check_win(-1, 5) == YOU_WIN);
+    CHECK(check_win(12, 5) == YOU_WIN);
+    CHECK(check_win(5, -1) == YOU_WIN);
+    CHECK(check_win(5, 11) == YOU_WIN);
+}
 
 // test for check_loss
+
 
 TEST_SUITE_END();
