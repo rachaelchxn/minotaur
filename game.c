@@ -13,6 +13,7 @@ int check_win(int player_y, int player_x) {
     return KEEP_GOING;
 }
 
+int check_loss(int player_y, int player_x, int minotaur_y, int minotaur_x) {
     // The player loses if they are caught by the Minotaur
     return KEEP_GOING;
 }

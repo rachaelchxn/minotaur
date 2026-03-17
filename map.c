@@ -37,6 +37,8 @@ static void printc(char c) {
 }
 
 void print_map(void) {
+    // Print the map given in the global map variable
+    printc('P');
 }
 
 void print_revealed_map(int player_y, int player_x) {
