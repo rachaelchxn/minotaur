@@ -85,14 +85,15 @@ int move_character(int * y, int * x, char direction, char character) {
 }
 
 int charge_minotaur(int *y, int *x, int player_y, int player_x, char charge_direction) {
-    int result = move_character(y, x, charge_direction, MINOTAUR);
+    int result;
 
+    result = move_character(y, x, charge_direction, MINOTAUR);
     if (result == MOVED_INVALID_DIRECTION) {
         return MOVED_INVALID_DIRECTION;
     }
 
     if (*y == player_y && *x == player_x) {
-        return MOVED_OKAY;
+        return CAUGHT_PLAYER;
     }
 
     if (result == MOVED_WALL) {
@@ -119,11 +120,14 @@ int charge_minotaur(int *y, int *x, int player_y, int player_x, char charge_dire
         return MOVED_WALL;
     }
 
-    if (*y == player_y && *x == player_x) {
-        return MOVED_OKAY;
+    result = move_character(y, x, charge_direction, MINOTAUR);
+    if (result == MOVED_INVALID_DIRECTION) {
+        return MOVED_INVALID_DIRECTION;
     }
 
-    result = move_character(y, x, charge_direction, MINOTAUR);
+    if (*y == player_y && *x == player_x) {
+        return CAUGHT_PLAYER;
+    }
 
     if (result == MOVED_WALL) {
         int wall_y = *y;
