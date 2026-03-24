@@ -17,13 +17,34 @@ char sees_player(int player_y, int player_x, int minotaur_y, int minotaur_x) {
 }
 
 int move_character(int * y, int * x, char direction, char character) {
-    // check for an invalid direction (not LEFT, RIGHT, UP, or DOWN)
-    // calculate the new coordinates to use on success (store in local variables)
-    // check if the new coordinates point to a wallg
-    // at this point, the move is known to be valid (OK direction and not a wall)
-    // remove character from the old position and replace with EMPTY
-    // set character in the new position in map
-    // update the x/y coordinate pointers
+    int new_y = *y;
+    int new_x = *x;
+
+    if (direction == UP) {
+        new_y--;
+    } else if (direction == DOWN) {
+        new_y++;
+    } else if (direction == LEFT) {
+        new_x--;
+    } else if (direction == RIGHT) {
+        new_x++;
+    } else {
+        return MOVED_INVALID_DIRECTION;
+    }
+
+    if (new_y < 0 || new_y >= height || new_x < 0 || new_x >= width) {
+        return MOVED_WALL;
+    }
+
+    if (map[new_y * width + new_x] == WALL) {
+        return MOVED_WALL;
+    }
+
+    map[*y * width + *x] = EMPTY;
+    map[new_y * width + new_x] = character;
+    *y = new_y;
+    *x = new_x;
+
     return MOVED_OKAY;
 }
 
