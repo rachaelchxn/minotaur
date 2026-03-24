@@ -12,8 +12,22 @@ extern "C"{
 #include "map.h"
 #include "character.h"
 #include "game.h"
-char *map = NULL;
-int width, height;
+    char *map = NULL;
+    int width, height;
+}
+
+void set_test_map(const char* map_data, int h, int w) {
+    width = w;
+    height = h;
+    map = new char[h * w];
+    for (int i = 0; i < h * w; i++) {
+        map[i] = map_data[i];
+    }
+}
+
+void cleanup_test_map() {
+    delete[] map;
+    map = NULL;
 }
 
 /**
@@ -25,7 +39,45 @@ int width, height;
  */
 
 /* Tests for map.c */
-TEST_SUITE_BEGIN("Map tests");
+TEST_CASE("locate_character finds player and minotaur") {
+    const char test_map[] = {
+        WALL, WALL, WALL,
+        WALL, PLAYER, EMPTY,
+        WALL, MINOTAUR, WALL
+    };
+    set_test_map(test_map, 3, 3);
+
+    int y = -1;
+    int x = -1;
+
+    CHECK(locate_character(PLAYER, &y, &x) == FOUND_CHARACTER);
+    CHECK(y == 1);
+    CHECK(x == 1);
+
+    CHECK(locate_character(MINOTAUR, &y, &x) == FOUND_CHARACTER);
+    CHECK(y == 2);
+    CHECK(x == 1);
+
+    cleanup_test_map();
+}
+
+TEST_CASE("locate_character returns CHARACTER_NOT_FOUND when missing") {
+    const char test_map[] = {
+        WALL, WALL, WALL,
+        WALL, EMPTY, EMPTY,
+        WALL, EMPTY, WALL
+    };
+    set_test_map(test_map, 3, 3);
+
+    int y = 7;
+    int x = 8;
+
+    CHECK(locate_character(PLAYER, &y, &x) == CHARACTER_NOT_FOUND);
+    CHECK(y == 7);
+    CHECK(x == 8);
+
+    cleanup_test_map();
+}
 
 // Tests for load_map
 TEST_CASE("A test for load_map") {
@@ -37,13 +89,64 @@ TEST_CASE("A test for load_map") {
 TEST_SUITE_END();
 
 /* tests for character.c */
-TEST_SUITE_BEGIN("Character tests");
+TEST_CASE("move_character ignores invalid directions") {
+    const char test_map[] = {
+        WALL, WALL, WALL,
+        WALL, PLAYER, EMPTY,
+        WALL, WALL, WALL
+    };
+    set_test_map(test_map, 3, 3);
 
-// tests for sees_player
+    int y = 1;
+    int x = 1;
 
-// tests for move_character
+    CHECK(move_character(&y, &x, 'z', PLAYER) == MOVED_INVALID_DIRECTION);
+    CHECK(y == 1);
+    CHECK(x == 1);
+    CHECK(map[1 * width + 1] == PLAYER);
 
-// tests for charge_minotaur
+    cleanup_test_map();
+}
+
+TEST_CASE("move_character does not move into a wall") {
+    const char test_map[] = {
+        WALL, WALL, WALL,
+        WALL, PLAYER, EMPTY,
+        WALL, WALL, WALL
+    };
+    set_test_map(test_map, 3, 3);
+
+    int y = 1;
+    int x = 1;
+
+    CHECK(move_character(&y, &x, LEFT, PLAYER) == MOVED_WALL);
+    CHECK(y == 1);
+    CHECK(x == 1);
+    CHECK(map[1 * width + 1] == PLAYER);
+
+    cleanup_test_map();
+}
+
+TEST_CASE("move_character moves correctly on open space") {
+    const char test_map[] = {
+        WALL, WALL, WALL, WALL,
+        WALL, PLAYER, EMPTY, WALL,
+        WALL, WALL, WALL, WALL
+    };
+    set_test_map(test_map, 3, 4);
+
+    int y = 1;
+    int x = 1;
+
+    CHECK(move_character(&y, &x, RIGHT, PLAYER) == MOVED_OKAY);
+    CHECK(y == 1);
+    CHECK(x == 2);
+    CHECK(map[1 * width + 1] == EMPTY);
+    CHECK(map[1 * width + 2] == PLAYER);
+
+    cleanup_test_map();
+}
+TEST_SUITE_END();
 
 /* tests for game.c */
 TEST_SUITE_BEGIN("Game tests");
