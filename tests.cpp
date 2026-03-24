@@ -89,6 +89,67 @@ TEST_CASE("A test for load_map") {
 TEST_SUITE_END();
 
 /* tests for character.c */
+TEST_CASE("sees_player returns caught when on same tile") {
+    CHECK(sees_player(2, 3, 2, 3) == CAUGHT_PLAYER);
+}
+
+TEST_CASE("sees_player sees player to the right") {
+    const char test_map[] = {
+        WALL, WALL, WALL, WALL, WALL,
+        WALL, MINOTAUR, EMPTY, PLAYER, WALL,
+        WALL, WALL, WALL, WALL, WALL
+    };
+    set_test_map(test_map, 3, 5);
+    CHECK(sees_player(1, 3, 1, 1) == RIGHT);
+    cleanup_test_map();
+}
+
+TEST_CASE("sees_player does not see through walls") {
+    const char test_map[] = {
+        WALL, WALL, WALL, WALL, WALL,
+        WALL, MINOTAUR, WALL, PLAYER, WALL,
+        WALL, WALL, WALL, WALL, WALL
+    };
+    set_test_map(test_map, 3, 5);
+    CHECK(sees_player(1, 3, 1, 1) == SEES_NOTHING);
+    cleanup_test_map();
+}
+
+TEST_CASE("charge_minotaur moves two spaces when clear") {
+    const char test_map[] = {
+        WALL, WALL, WALL, WALL, WALL, WALL,
+        WALL, MINOTAUR, EMPTY, EMPTY, EMPTY, WALL,
+        WALL, WALL, WALL, WALL, WALL, WALL
+    };
+    set_test_map(test_map, 3, 6);
+
+    int y = 1;
+    int x = 1;
+    CHECK(charge_minotaur(&y, &x, 1, 4, RIGHT) == MOVED_OKAY);
+    CHECK(y == 1);
+    CHECK(x == 3);
+
+    cleanup_test_map();
+}
+
+TEST_CASE("charge_minotaur breaks wall when hit") {
+    const char test_map[] = {
+        WALL, WALL, WALL, WALL, WALL,
+        WALL, MINOTAUR, EMPTY, WALL, WALL,
+        WALL, WALL, WALL, WALL, WALL
+    };
+    set_test_map(test_map, 3, 5);
+
+    int y = 1;
+    int x = 1;
+    CHECK(charge_minotaur(&y, &x, 1, 4, RIGHT) == MOVED_WALL);
+    CHECK(y == 1);
+    CHECK(x == 3);
+    CHECK(map[1 * width + 3] == MINOTAUR);
+
+    cleanup_test_map();
+}
+
 TEST_CASE("move_character ignores invalid directions") {
     const char test_map[] = {
         WALL, WALL, WALL,

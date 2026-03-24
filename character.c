@@ -9,10 +9,46 @@ extern int height;
 extern int width;
 
 char sees_player(int player_y, int player_x, int minotaur_y, int minotaur_x) {
-    // check to see if the Minotaur has caught the player
-    // check if neither the x nor y coordinate is the same as the player
-    // if there's a wall in between, they can't see
-    // if one of them is the same, check if the path in between is clear
+    if (player_y == minotaur_y && player_x == minotaur_x) {
+        return CAUGHT_PLAYER;
+    }
+
+    if (player_y == minotaur_y) {
+        if (player_x > minotaur_x) {
+            for (int x = minotaur_x + 1; x < player_x; x++) {
+                if (map[player_y * width + x] == WALL) {
+                    return SEES_NOTHING;
+                }
+            }
+            return RIGHT;
+        } else {
+            for (int x = player_x + 1; x < minotaur_x; x++) {
+                if (map[player_y * width + x] == WALL) {
+                    return SEES_NOTHING;
+                }
+            }
+            return LEFT;
+        }
+    }
+
+    if (player_x == minotaur_x) {
+        if (player_y > minotaur_y) {
+            for (int y = minotaur_y + 1; y < player_y; y++) {
+                if (map[y * width + player_x] == WALL) {
+                    return SEES_NOTHING;
+                }
+            }
+            return DOWN;
+        } else {
+            for (int y = player_y + 1; y < minotaur_y; y++) {
+                if (map[y * width + player_x] == WALL) {
+                    return SEES_NOTHING;
+                }
+            }
+            return UP;
+        }
+    }
+
     return SEES_NOTHING;
 }
 
@@ -49,8 +85,69 @@ int move_character(int * y, int * x, char direction, char character) {
 }
 
 int charge_minotaur(int *y, int *x, int player_y, int player_x, char charge_direction) {
-    // call move_character twice or until a wall is hit
-    // when the wall is hit, move the Minotaur into the wall in the direction it is charging
-    // calculate the new coordinates
+    int result = move_character(y, x, charge_direction, MINOTAUR);
+
+    if (result == MOVED_INVALID_DIRECTION) {
+        return MOVED_INVALID_DIRECTION;
+    }
+
+    if (*y == player_y && *x == player_x) {
+        return MOVED_OKAY;
+    }
+
+    if (result == MOVED_WALL) {
+        int wall_y = *y;
+        int wall_x = *x;
+
+        if (charge_direction == UP) {
+            wall_y--;
+        } else if (charge_direction == DOWN) {
+            wall_y++;
+        } else if (charge_direction == LEFT) {
+            wall_x--;
+        } else if (charge_direction == RIGHT) {
+            wall_x++;
+        }
+
+        if (wall_y >= 0 && wall_y < height && wall_x >= 0 && wall_x < width) {
+            map[*y * width + *x] = EMPTY;
+            map[wall_y * width + wall_x] = MINOTAUR;
+            *y = wall_y;
+            *x = wall_x;
+        }
+
+        return MOVED_WALL;
+    }
+
+    if (*y == player_y && *x == player_x) {
+        return MOVED_OKAY;
+    }
+
+    result = move_character(y, x, charge_direction, MINOTAUR);
+
+    if (result == MOVED_WALL) {
+        int wall_y = *y;
+        int wall_x = *x;
+
+        if (charge_direction == UP) {
+            wall_y--;
+        } else if (charge_direction == DOWN) {
+            wall_y++;
+        } else if (charge_direction == LEFT) {
+            wall_x--;
+        } else if (charge_direction == RIGHT) {
+            wall_x++;
+        }
+
+        if (wall_y >= 0 && wall_y < height && wall_x >= 0 && wall_x < width) {
+            map[*y * width + *x] = EMPTY;
+            map[wall_y * width + wall_x] = MINOTAUR;
+            *y = wall_y;
+            *x = wall_x;
+        }
+
+        return MOVED_WALL;
+    }
+
     return MOVED_OKAY;
 }
