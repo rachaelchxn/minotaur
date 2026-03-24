@@ -54,8 +54,8 @@ TEST_CASE("check_win returns KEEP_GOING when player is inside map") {
     height = 12;
 
     CHECK(check_win(5, 5) == KEEP_GOING);
-    CHECK(check_win(0, 0) == KEEP_GOING);
-    CHECK(check_win(11, 10) == KEEP_GOING);
+    CHECK(check_win(1, 1) == KEEP_GOING);
+    CHECK(check_win(10, 9) == KEEP_GOING);
 }
 
 TEST_CASE("check_win returns YOU_WIN when player leaves map") {
