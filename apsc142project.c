@@ -98,7 +98,7 @@ int main(void) {
     char input = 0;
     while (input != EOF && input != 4) {
         // Print the map
-        print_revealed_map(player_y, player_x);
+        print_map();
 
         // Get a character - blocks until one is input
         input = getch();
