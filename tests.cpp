@@ -167,6 +167,76 @@ TEST_CASE("load_map loads a one-line file") {
     remove("single_row_map.txt");
 }
 
+TEST_CASE("load_map loads a map with one space between tiles") {
+    // Check that load_map handles rows printed with one space between each tile.
+    FILE* fp = fopen("spaced_map.txt", "w");
+    REQUIRE(fp != NULL);
+
+    fprintf(fp,
+            "# @ . . #\n"
+            "# . M . #\n"
+            "# # # # #\n");
+    fclose(fp);
+
+    int h = 0;
+    int w = 0;
+    char* loaded = load_map((char*)"spaced_map.txt", &h, &w);
+
+    REQUIRE(loaded != NULL);
+    CHECK(h == 3);
+    CHECK(w == 5);
+    CHECK(loaded[0] == '#');
+    CHECK(loaded[1] == '@');
+    CHECK(loaded[2] == '.');
+    CHECK(loaded[1 * w + 2] == 'M');
+    CHECK(loaded[2 * w + 4] == '#');
+
+    free(loaded);
+    remove("spaced_map.txt");
+}
+
+TEST_CASE("load_map loads a map with two spaces between tiles") {
+    // Check that load_map handles rows printed with two spaces between each tile.
+    FILE* fp = fopen("double_spaced_map.txt", "w");
+    REQUIRE(fp != NULL);
+
+    fprintf(fp,
+            "#  @  .  .  #\n"
+            "#  .  M  .  #\n"
+            "#  #  #  #  #\n");
+    fclose(fp);
+
+    int h = 0;
+    int w = 0;
+    char* loaded = load_map((char*)"double_spaced_map.txt", &h, &w);
+
+    REQUIRE(loaded != NULL);
+    CHECK(h == 3);
+    CHECK(w == 5);
+    CHECK(loaded[0] == '#');
+    CHECK(loaded[1] == '@');
+    CHECK(loaded[2] == '.');
+    CHECK(loaded[1 * w + 2] == 'M');
+    CHECK(loaded[2 * w + 4] == '#');
+
+    free(loaded);
+    remove("double_spaced_map.txt");
+}
+
+TEST_CASE("load_map returns NULL for an empty file") {
+    // Check that load_map returns NULL when the file exists but contains no map data.
+    FILE* fp = fopen("empty_map.txt", "w");
+    REQUIRE(fp != NULL);
+    fclose(fp);
+
+    int h = 0;
+    int w = 0;
+
+    CHECK(load_map((char*)"empty_map.txt", &h, &w) == NULL);
+
+    remove("empty_map.txt");
+}
+
 TEST_SUITE_END();
 
 /* tests for character.c */

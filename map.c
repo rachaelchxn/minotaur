@@ -52,7 +52,7 @@ void print_revealed_map(int player_y, int player_x) {
                 abs(x - player_x) <= PLAYER_VISION_DISTANCE) {
                 printc(map[y * width + x]);
                 } else {
-                    printc('?');   // replace '?' with the correct hidden symbol from defines.h if one exists
+                    printc('?');
                 }
 
             if (x < width - 1) {
