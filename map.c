@@ -80,20 +80,19 @@ char *load_map(char *filename, int *map_height, int *map_width) {
 
     // First pass: determine the map dimensions.
     while (fgets(buffer, BUFFER_SIZE, fp) != NULL) {
-        int line_width = 0;
-        int i = 0;
+        int line_length = 0;
 
-        // Count only actual map characters.
-        while (buffer[i] != '\0' && buffer[i] != '\n') {
-            if (buffer[i] != ' ') {
-                line_width++;
-            }
-            i++;
-        }
+        // Count characters in the row, ignoring newline characters.
+        while (buffer[line_length] != '\0' &&
+               buffer[line_length] != '\n' &&
+               buffer[line_length] != '\r') {
+            line_length++;
+               }
 
-        // Use the first row to determine the map width.
+        // In the saved map format, each tile is followed by a space.
+        // For example, a width-7 map row has length 14.
         if (file_width == 0) {
-            file_width = line_width;
+            file_width = (line_length + 1) / 2;
         }
 
         file_height++;
@@ -115,28 +114,22 @@ char *load_map(char *filename, int *map_height, int *map_width) {
     // Return to the start of the file to copy the map contents.
     rewind(fp);
 
-    // Second pass: copy only map characters into the array.
+    // Second pass: copy every tile character into the map array.
     for (int y = 0; y < file_height; y++) {
-        int x = 0;
-        int i = 0;
-
         if (fgets(buffer, BUFFER_SIZE, fp) == NULL) {
             free(loaded_map);
             fclose(fp);
             return NULL;
         }
 
-        while (buffer[i] != '\0' && buffer[i] != '\n') {
-            if (buffer[i] != ' ') {
-                loaded_map[y * file_width + x] = buffer[i];
-                x++;
-            }
-            i++;
+        for (int x = 0; x < file_width; x++) {
+            loaded_map[y * file_width + x] = buffer[2 * x];
         }
     }
 
     fclose(fp);
 
+    // Return the map dimensions through the pointer parameters.
     *map_height = file_height;
     *map_width = file_width;
 
