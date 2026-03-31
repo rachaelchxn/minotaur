@@ -31,10 +31,15 @@ static void printc(char c) {
 }
 
 void print_map(void) {
-    // Print the full map row by row.
+    // Print the full map row by row with spaces between tiles.
     for (int y = 0; y < height; y++) {
         for (int x = 0; x < width; x++) {
             printc(map[y * width + x]);
+
+            // Print a space after each tile except the last one in the row.
+            if (x < width - 1) {
+                printf(" ");
+            }
         }
         printf("\n");
     }
