@@ -46,17 +46,15 @@ void print_map(void) {
 }
 
 void print_revealed_map(int player_y, int player_x) {
-    // Print only the tiles within PLAYER_VISION_DISTANCE of the player.
     for (int y = 0; y < height; y++) {
         for (int x = 0; x < width; x++) {
             if (abs(y - player_y) <= PLAYER_VISION_DISTANCE &&
                 abs(x - player_x) <= PLAYER_VISION_DISTANCE) {
                 printc(map[y * width + x]);
                 } else {
-                    printc(UNKNOWN);
+                    printc('?');   // replace '?' with the correct hidden symbol from defines.h if one exists
                 }
 
-            // Print a space after each tile except the last one in the row.
             if (x < width - 1) {
                 printf(" ");
             }
