@@ -72,6 +72,7 @@ char *load_map(char *filename, int *map_height, int *map_width) {
     char *loaded_map;
     int file_height = 0;
     int file_width = 0;
+    int spaced_format = 0;
 
     // Return NULL if the file could not be opened.
     if (fp == NULL) {
@@ -81,18 +82,37 @@ char *load_map(char *filename, int *map_height, int *map_width) {
     // First pass: determine the map dimensions.
     while (fgets(buffer, BUFFER_SIZE, fp) != NULL) {
         int line_length = 0;
+        int looks_spaced = 1;
 
-        // Count characters in the row, ignoring newline characters.
+        // Ignore newline characters at the end of the line.
         while (buffer[line_length] != '\0' &&
                buffer[line_length] != '\n' &&
                buffer[line_length] != '\r') {
             line_length++;
-               }
+        }
 
-        // In the saved map format, each tile is followed by a space.
-        // For example, a width-7 map row has length 14.
+        // Skip completely empty lines.
+        if (line_length == 0) {
+            continue;
+        }
+
+        // Check whether this line is in the spaced format.
+        // In a spaced row, every odd index should be a separator space.
+        for (int i = 1; i < line_length; i += 2) {
+            if (buffer[i] != ' ') {
+                looks_spaced = 0;
+            }
+        }
+
+        // Use the first non-empty row to determine the format and width.
         if (file_width == 0) {
-            file_width = (line_length + 1) / 2;
+            if (looks_spaced) {
+                spaced_format = 1;
+                file_width = (line_length + 1) / 2;
+            } else {
+                spaced_format = 0;
+                file_width = line_length;
+            }
         }
 
         file_height++;
@@ -114,17 +134,41 @@ char *load_map(char *filename, int *map_height, int *map_width) {
     // Return to the start of the file to copy the map contents.
     rewind(fp);
 
-    // Second pass: copy every tile character into the map array.
-    for (int y = 0; y < file_height; y++) {
+    // Second pass: copy the map into the allocated array.
+    for (int y = 0; y < file_height; ) {
+        int line_length = 0;
+
         if (fgets(buffer, BUFFER_SIZE, fp) == NULL) {
             free(loaded_map);
             fclose(fp);
             return NULL;
         }
 
-        for (int x = 0; x < file_width; x++) {
-            loaded_map[y * file_width + x] = buffer[2 * x];
+        // Ignore newline characters at the end of the line.
+        while (buffer[line_length] != '\0' &&
+               buffer[line_length] != '\n' &&
+               buffer[line_length] != '\r') {
+            line_length++;
         }
+
+        // Skip completely empty lines.
+        if (line_length == 0) {
+            continue;
+        }
+
+        if (spaced_format) {
+            // In spaced format, actual map tiles are at even indices.
+            for (int x = 0; x < file_width; x++) {
+                loaded_map[y * file_width + x] = buffer[2 * x];
+            }
+        } else {
+            // In compact format, every character is a map tile.
+            for (int x = 0; x < file_width; x++) {
+                loaded_map[y * file_width + x] = buffer[x];
+            }
+        }
+
+        y++;
     }
 
     fclose(fp);
