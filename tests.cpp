@@ -650,25 +650,25 @@ TEST_SUITE_BEGIN("Game tests");
 
 TEST_CASE("check_win returns KEEP_GOING when player is inside map") {
     // Check that check_win returns KEEP_GOING
-    // when the player is still inside the map.
+    // when the player is still inside the playable area.
     width = 11;
     height = 12;
 
-    CHECK(check_win(0, 0) == KEEP_GOING);
     CHECK(check_win(5, 5) == KEEP_GOING);
+    CHECK(check_win(1, 1) == KEEP_GOING);
     CHECK(check_win(10, 9) == KEEP_GOING);
 }
 
-TEST_CASE("check_win returns YOU_WIN when player leaves map") {
+TEST_CASE("check_win returns YOU_WIN when player reaches boundary wall") {
     // Check that check_win returns YOU_WIN
-    // when the player moves outside the map boundaries.
+    // when the player reaches the map boundary.
     width = 11;
     height = 12;
 
-    CHECK(check_win(-1, 5) == YOU_WIN);
-    CHECK(check_win(12, 5) == YOU_WIN);
-    CHECK(check_win(5, -1) == YOU_WIN);
-    CHECK(check_win(5, 11) == YOU_WIN);
+    CHECK(check_win(0, 5) == YOU_WIN);
+    CHECK(check_win(11, 5) == YOU_WIN);
+    CHECK(check_win(5, 0) == YOU_WIN);
+    CHECK(check_win(5, 10) == YOU_WIN);
 }
 
 TEST_CASE("check_loss returns YOU_LOSE when minotaur catches player") {

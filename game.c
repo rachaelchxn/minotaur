@@ -9,8 +9,8 @@ extern int height;
 extern int width;
 
 int check_win(int player_y, int player_x) {
-    // Return YOU_WIN only after the player moves outside the map boundaries.
-    if (player_y < 0 || player_y >= height || player_x < 0 || player_x >= width) {
+    // Return YOU_WIN if the player reaches the boundary of the map.
+    if (player_y <= 0 || player_y >= height - 1 || player_x <= 0 || player_x >= width - 1) {
         return YOU_WIN;
     }
 
