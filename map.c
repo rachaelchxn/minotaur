@@ -80,19 +80,22 @@ char *load_map(char *filename, int *map_height, int *map_width) {
 
     // First pass: determine the map dimensions.
     while (fgets(buffer, BUFFER_SIZE, fp) != NULL) {
-        int line_length = 0;
+        int line_width = 0;
+        int i = 0;
 
-        // Count characters in the row up to the newline.
-        while (buffer[line_length] != '\0' && buffer[line_length] != '\n') {
-            line_length++;
+        // Count only actual map characters.
+        while (buffer[i] != '\0' && buffer[i] != '\n') {
+            if (buffer[i] != ' ') {
+                line_width++;
+            }
+            i++;
         }
 
         // Use the first row to determine the map width.
         if (file_width == 0) {
-            file_width = line_length;
+            file_width = line_width;
         }
 
-        // Each successful read adds one row to the map height.
         file_height++;
     }
 
@@ -112,17 +115,28 @@ char *load_map(char *filename, int *map_height, int *map_width) {
     // Return to the start of the file to copy the map contents.
     rewind(fp);
 
-    // Second pass: copy each character into the allocated array.
+    // Second pass: copy only map characters into the array.
     for (int y = 0; y < file_height; y++) {
-        fgets(buffer, BUFFER_SIZE, fp);
-        for (int x = 0; x < file_width; x++) {
-            loaded_map[y * file_width + x] = buffer[x];
+        int x = 0;
+        int i = 0;
+
+        if (fgets(buffer, BUFFER_SIZE, fp) == NULL) {
+            free(loaded_map);
+            fclose(fp);
+            return NULL;
+        }
+
+        while (buffer[i] != '\0' && buffer[i] != '\n') {
+            if (buffer[i] != ' ') {
+                loaded_map[y * file_width + x] = buffer[i];
+                x++;
+            }
+            i++;
         }
     }
 
     fclose(fp);
 
-    // Return the map dimensions through the pointer parameters.
     *map_height = file_height;
     *map_width = file_width;
 
