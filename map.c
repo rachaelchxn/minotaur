@@ -74,39 +74,36 @@ char *load_map(char *filename, int *map_height, int *map_width) {
     int file_width = 0;
     int spaced_format = 0;
 
-    // Return NULL if the file could not be opened.
     if (fp == NULL) {
         return NULL;
     }
 
-    // First pass: determine the map dimensions.
+    // First pass: determine the dimensions.
     while (fgets(buffer, BUFFER_SIZE, fp) != NULL) {
         int line_length = 0;
-        int looks_spaced = 1;
+        int separator_count = 0;
 
-        // Ignore newline characters at the end of the line.
         while (buffer[line_length] != '\0' &&
                buffer[line_length] != '\n' &&
                buffer[line_length] != '\r') {
             line_length++;
         }
 
-        // Skip completely empty lines.
         if (line_length == 0) {
             continue;
         }
 
-        // Check whether this line is in the spaced format.
-        // In a spaced row, every odd index should be a separator space.
+        // Count spaces in odd positions only.
         for (int i = 1; i < line_length; i += 2) {
-            if (buffer[i] != ' ') {
-                looks_spaced = 0;
+            if (buffer[i] == ' ') {
+                separator_count++;
             }
         }
 
-        // Use the first non-empty row to determine the format and width.
         if (file_width == 0) {
-            if (looks_spaced) {
+            // A spaced row should look like: W W W W
+            // so almost every odd position is a separator.
+            if (line_length >= 3 && separator_count == line_length / 2) {
                 spaced_format = 1;
                 file_width = (line_length + 1) / 2;
             } else {
@@ -118,23 +115,20 @@ char *load_map(char *filename, int *map_height, int *map_width) {
         file_height++;
     }
 
-    // Return NULL if the file was empty.
     if (file_height == 0 || file_width == 0) {
         fclose(fp);
         return NULL;
     }
 
-    // Allocate memory for the map as a 1D character array.
     loaded_map = (char *)malloc(file_height * file_width * sizeof(char));
     if (loaded_map == NULL) {
         fclose(fp);
         return NULL;
     }
 
-    // Return to the start of the file to copy the map contents.
     rewind(fp);
 
-    // Second pass: copy the map into the allocated array.
+    // Second pass: copy map contents.
     for (int y = 0; y < file_height; ) {
         int line_length = 0;
 
@@ -144,25 +138,21 @@ char *load_map(char *filename, int *map_height, int *map_width) {
             return NULL;
         }
 
-        // Ignore newline characters at the end of the line.
         while (buffer[line_length] != '\0' &&
                buffer[line_length] != '\n' &&
                buffer[line_length] != '\r') {
             line_length++;
         }
 
-        // Skip completely empty lines.
         if (line_length == 0) {
             continue;
         }
 
         if (spaced_format) {
-            // In spaced format, actual map tiles are at even indices.
             for (int x = 0; x < file_width; x++) {
                 loaded_map[y * file_width + x] = buffer[2 * x];
             }
         } else {
-            // In compact format, every character is a map tile.
             for (int x = 0; x < file_width; x++) {
                 loaded_map[y * file_width + x] = buffer[x];
             }
@@ -173,7 +163,6 @@ char *load_map(char *filename, int *map_height, int *map_width) {
 
     fclose(fp);
 
-    // Return the map dimensions through the pointer parameters.
     *map_height = file_height;
     *map_width = file_width;
 
