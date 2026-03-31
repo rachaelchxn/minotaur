@@ -8,43 +8,33 @@
 #include "colours.h"
 #include "map.h"
 
-#define BUFFER_SIZE 10
-
-
+#define BUFFER_SIZE 1000
 
 extern char *map;
 extern int width, height;
 
-/**
- * You should use this function to print out individual characters
- * in the colours used in the demo.
- * @param c
- */
 static void printc(char c) {
     switch (c) {
-    case WALL:
-        change_text_colour(BLUE);
-        break;
-    case MINOTAUR:
-        change_text_colour(MAGENTA);
-        break;
-    case PLAYER:
-        change_text_colour(YELLOW);
-        break;
-    default:
-        change_text_colour(WHITE);
+        case WALL:
+            change_text_colour(BLUE);
+            break;
+        case MINOTAUR:
+            change_text_colour(MAGENTA);
+            break;
+        case PLAYER:
+            change_text_colour(YELLOW);
+            break;
+        default:
+            change_text_colour(WHITE);
     }
     printf("%c", c);
 }
 
 void print_map(void) {
+    // Print the full map row by row.
     for (int y = 0; y < height; y++) {
         for (int x = 0; x < width; x++) {
             printc(map[y * width + x]);
-
-            if (x< width - 1) {
-                printf(" ");
-            }
         }
         printf("\n");
     }
@@ -55,9 +45,11 @@ void print_revealed_map(int player_y, int player_x) {
 }
 
 int locate_character(char character, int* character_y, int* character_x) {
+    // Search the full map for the requested character.
     for (int y = 0; y < height; y++) {
         for (int x = 0; x < width; x++) {
             if (map[y * width + x] == character) {
+                // Store the coordinates using pass by reference.
                 *character_y = y;
                 *character_x = x;
                 return FOUND_CHARACTER;
@@ -65,10 +57,69 @@ int locate_character(char character, int* character_y, int* character_x) {
         }
     }
 
+    // Return CHARACTER_NOT_FOUND if the character does not appear in the map.
     return CHARACTER_NOT_FOUND;
 }
 
-
 char *load_map(char *filename, int *map_height, int *map_width) {
-    return NULL;
+    FILE *fp = fopen(filename, "r");
+    char buffer[BUFFER_SIZE];
+    char *loaded_map;
+    int file_height = 0;
+    int file_width = 0;
+
+    // Return NULL if the file could not be opened.
+    if (fp == NULL) {
+        return NULL;
+    }
+
+    // First pass: determine the map dimensions.
+    while (fgets(buffer, BUFFER_SIZE, fp) != NULL) {
+        int line_length = 0;
+
+        // Count characters in the row up to the newline.
+        while (buffer[line_length] != '\0' && buffer[line_length] != '\n') {
+            line_length++;
+        }
+
+        // Use the first row to determine the map width.
+        if (file_width == 0) {
+            file_width = line_length;
+        }
+
+        // Each successful read adds one row to the map height.
+        file_height++;
+    }
+
+    // Return NULL if the file was empty.
+    if (file_height == 0 || file_width == 0) {
+        fclose(fp);
+        return NULL;
+    }
+
+    // Allocate memory for the map as a 1D character array.
+    loaded_map = (char *)malloc(file_height * file_width * sizeof(char));
+    if (loaded_map == NULL) {
+        fclose(fp);
+        return NULL;
+    }
+
+    // Return to the start of the file to copy the map contents.
+    rewind(fp);
+
+    // Second pass: copy each character into the allocated array.
+    for (int y = 0; y < file_height; y++) {
+        fgets(buffer, BUFFER_SIZE, fp);
+        for (int x = 0; x < file_width; x++) {
+            loaded_map[y * file_width + x] = buffer[x];
+        }
+    }
+
+    fclose(fp);
+
+    // Return the map dimensions through the pointer parameters.
+    *map_height = file_height;
+    *map_width = file_width;
+
+    return loaded_map;
 }
