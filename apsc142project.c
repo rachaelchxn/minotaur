@@ -74,26 +74,31 @@ int main(void) {
     // should randomly move around 1 tile per turn
     char charge_direction = SEES_NOTHING;
 
-    // Set the width and height for the hardcoded map
-    width = HARDCODED_WIDTH;
-    height = HARDCODED_HEIGHT;
-    // Use the hardcoded map by setting the global map variable equal to it
-    map = hardcoded_map;
+    map = load_map(MAP_NAME, &height, &width);
+    if (map == NULL) {
+        return ERR_NO_MAP;
+    }
 
-    // Eventually, the player position should be determined from the map, however, hardcode it for now
-    int player_y = 5;
-    int player_x = 5;
+    int player_y;
+    int player_x;
+    if (locate_character(PLAYER, &player_y, &player_x) == CHARACTER_NOT_FOUND) {
+        free(map);
+        return ERR_NO_PLAYER;
+    }
 
-    // We also need the Minotaur position. Again, hardcode the starting position for now.
-    int minotaur_y = 9;
-    int minotaur_x = 8;
+    int minotaur_y;
+    int minotaur_x;
+    if (locate_character(MINOTAUR, &minotaur_y, &minotaur_x) == CHARACTER_NOT_FOUND) {
+        free(map);
+        return ERR_NO_MINOTAUR;
+    }
 
     // Loop until we hit the end of input
     // Input holds the user input
     char input = 0;
     while (input != EOF && input != 4) {
         // Print the map
-        print_map();
+        print_revealed_map(player_y, player_x);
 
         // Get a character - blocks until one is input
         input = getch();
@@ -108,6 +113,7 @@ int main(void) {
     } // quit if we hit the end of input
 
     // You must return the correct error code from defines.h from main depending on what happened
+    free(map);
     return NO_ERROR;
 }
 
