@@ -1,0 +1,37 @@
+# Build output
+build/
+cmake-build-*/
+
+# Compiled executables and object files
+*.exe
+*.out
+*.o
+*.a
+*.dll
+*.so
+*.dylib
+
+# CMake generated files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+install_manifest.txt
+CTestTestfile.cmake
+_deps/
+
+# Debug / test artifacts
+Testing/
+
+# VS Code
+.vscode/
+
+# JetBrains IDEs (CLion etc.)
+.idea/
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# macOS
+.DS_Store
